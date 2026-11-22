@@ -83,6 +83,8 @@ ATTEMPTS_MAX_NUMBER: int = 10
 ATTEMPTS_SLEEP: int = 60
 ATTEMPTS_IGNORED_EXCEPTIONS: tuple[type(Exception)] = (RequestException,)
 
+HTTP_TIMEOUT: int = 60
+
 
 def do_request(
     func: Callable,
@@ -90,6 +92,9 @@ def do_request(
     *args,
     **kwargs,
 ) -> tuple[requests.Response, BeautifulSoup]:
+    if kwargs.get("timeout") is None:
+        kwargs["timeout"] = HTTP_TIMEOUT
+
     number: int = 0
     while True:
         try:
