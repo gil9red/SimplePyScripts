@@ -192,6 +192,12 @@ def get_videos(
     if not api_info:
         raise Exception("Not found API")
 
+    rs_data: dict[str, Any] = api_info.rs_data["response"]
+    all_videos: list[VideoInfo] = parse_videos(rs_data)
+
+    if max_items and len(all_videos) >= max_items:
+        return all_videos[:max_items]
+
     url: str = api_info.url
 
     if "/video.getFromAlbum" in url:
@@ -200,9 +206,6 @@ def get_videos(
         pagination_provider = paginate_by_token
     else:
         raise Exception("Неизвестный тип API")
-
-    rs_data: dict[str, Any] = api_info.rs_data["response"]
-    all_videos: list[VideoInfo] = parse_videos(rs_data)
 
     # NOTE: Был там zstd, но его наличие ломает парсер, т.к. не поддерживается
     api_info.rq_headers["Accept-Encoding"] = "gzip, deflate, br"
