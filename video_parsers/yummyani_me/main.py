@@ -11,8 +11,7 @@ from typing import Any, Self
 import requests
 from requests.exceptions import RequestException
 
-
-URL_BASE: str = "https://ru.yummyani.me"
+URL_BASE: str = "https://ru.yummy-ani.me"
 URL_API_ANIME_FORMAT: str = f"{URL_BASE}/api/anime/{{name}}"
 URL_ANIME_FORMAT: str = f"{URL_BASE}/catalog/item/{{name}}"
 
