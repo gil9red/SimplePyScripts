@@ -16,9 +16,9 @@ URL_API_ANIME_FORMAT: str = f"{URL_BASE}/api/anime/{{name}}"
 URL_ANIME_FORMAT: str = f"{URL_BASE}/catalog/item/{{name}}"
 
 session = requests.session()
-session.headers[
-    "User-Agent"
-] = "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:97.0) Gecko/20100101 Firefox/99.0"
+session.headers["User-Agent"] = (
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:97.0) Gecko/20100101 Firefox/99.0"
+)
 
 
 def do_get(url: str, **kwargs) -> requests.Response:
@@ -33,8 +33,9 @@ def do_get(url: str, **kwargs) -> requests.Response:
         except RequestException as e:  # NOTE: Были ошибки сети
             exc = e
 
-    if exc:
-        raise exc
+    if exc is None:
+        raise RuntimeError("Unexpected state: no response and no exception")
+    raise exc
 
 
 @dataclass
