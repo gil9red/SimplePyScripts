@@ -13,6 +13,7 @@ import requests
 from requests.exceptions import RequestException
 
 URL_BASE: str = "https://ru.yummy-ani.me"
+URL_API_ANIME_SEARCH: str = f"{URL_BASE}/api/anime/"
 URL_API_ANIME_FORMAT: str = f"{URL_BASE}/api/anime/{{name}}"
 URL_ANIME_FORMAT: str = f"{URL_BASE}/catalog/item/{{name}}"
 
@@ -304,7 +305,57 @@ def get_anime_by_url(url_or_name: str) -> Anime:
     return Anime.parse(rs.json())
 
 
+# TODO: Нет поддержки фильтрации
+def search_anime_videos_page(
+    q: str = "",
+    limit: int = 24,
+    offset: int = 0,
+    sort: Literal["top", "rating", "id", "title", "views", "rating_counters"] = "id",  # TODO: enum
+    sort_forward: bool = False,
+) -> list[AnimeShort]:
+    rs = do_get(
+        URL_API_ANIME_SEARCH,
+        params=dict(
+            q=q,
+            limit=limit,
+            offset=offset,
+            sort=sort,
+            sort_forward=sort_forward,
+        ),
+    )
+
+    rs_data: list[dict[str, Any]] = rs.json().get("response")
+    if rs_data is None:
+        raise Exception('No found "response" in response')
+    if not isinstance(rs_data, list):
+        raise Exception(f'Not type list "response" in response:\n{rs_data!r}')
+
+    return [AnimeShort.parse(d) for d in rs_data]
+
+
 if __name__ == "__main__":
+    anime_videos: list[AnimeShort] = search_anime_videos_page()
+    assert len(anime_videos) > 0
+
+    anime_videos: list[AnimeShort] = search_anime_videos_page(
+        q="Необъятный океан",
+        sort="title",
+    )
+    print(f"Video ({len(anime_videos)}):")
+    for i, anime in enumerate(anime_videos, 1):
+        print(f"    {i}. {anime}")
+    """
+    Video (6):
+        1. AnimeShort(title='Необъятный океан 4', anime_url='neobyatnyy-okean-4', anime_id=30604, anime_status=AnimeStatus(value=2, title='анонс', alias='announcement', class_name='attention'), year=0, description='', type=AnimeType(name='Сериал', value=1, shortname='ТВ', alias='tv'), poster=Poster(fullsize='//imgproxy.yani.tv/posters/full/1636978332.jpg', big='//imgproxy.yani.tv/posters/big/1636978332.webp', small='//imgproxy.yani.tv/posters/small/1636978332.webp', medium='//imgproxy.yani.tv/posters/medium/1636978332.webp', huge='//imgproxy.yani.tv/posters/huge/1636978332.avif', mega='//imgproxy.yani.tv/posters/mega/1636978332.avif'), genres=[Genre(title='Сэйнэн', url='/catalog/category/sejnen', id=10, alias='sejnen'), Genre(title='Комедия', url='/catalog/category/komediya', id=16, alias='komediya'), Genre(title='Романтика', url='/catalog/category/romantika', id=33, alias='romantika'), Genre(title='Повседневность', url='/catalog/category/povsednevnost', id=86, alias='povsednevnost')], rating=Rating(average=0, counters=0, kp_rating=0, anidub_rating=0, myanimelist_rating=0, worldart_rating=0, shikimori_rating=9.40740740740741), min_age=MinAge(value=3, title_long='PG-13 (от 13 лет)', title='PG-13'), views=143191, season=0, remote_ids=RemoteIds(worldart_id=0, shikimori_id=65037, anidub_id=0, anilibria_alias='', myanimelist_id=65037, kp_id=0, worldart_type='animation', sr_id=0), top=Top(category=1058, global_rank=1844), blocked_in=['IN'])
+        2. AnimeShort(title='Необъятный океан 3', anime_url='neobyatnyy-okean-3', anime_id=15, anime_status=AnimeStatus(value=0, title='вышел', alias='released', class_name=''), year=2026, description='Иори Китахара поступил в университет в...', type=AnimeType(name='Сериал', value=1, shortname='ТВ', alias='tv'), poster=Poster(fullsize='//imgproxy.yani.tv/posters/full/1636966484.jpg', big='//imgproxy.yani.tv/posters/big/1636966484.webp', small='//imgproxy.yani.tv/posters/small/1636966484.webp', medium='//imgproxy.yani.tv/posters/medium/1636966484.webp', huge='//imgproxy.yani.tv/posters/huge/1636966484.avif', mega='//imgproxy.yani.tv/posters/mega/1636966484.avif'), genres=[Genre(title='Сэйнэн', url='/catalog/category/sejnen', id=10, alias='sejnen'), Genre(title='Комедия', url='/catalog/category/komediya', id=16, alias='komediya'), Genre(title='Романтика', url='/catalog/category/romantika', id=33, alias='romantika'), Genre(title='Повседневность', url='/catalog/category/povsednevnost', id=86, alias='povsednevnost')], rating=Rating(average=9.20850622406635, counters=3856, kp_rating=8.1, anidub_rating=0, myanimelist_rating=8.32, worldart_rating=8.1, shikimori_rating=8.46656782802076), min_age=MinAge(value=3, title_long='PG-13 (от 13 лет)', title='PG-13'), views=4166879, season=3, remote_ids=RemoteIds(worldart_id=12629, shikimori_id=62542, anidub_id=0, anilibria_alias='grand-blue-season-3', myanimelist_id=62542, kp_id=1112986, worldart_type='animation', sr_id=0), top=Top(category=3, global_rank=8), blocked_in=['IN'])
+        3. AnimeShort(title='Необъятный океан 2', anime_url='neobyatnyy-okean-2', anime_id=15109, anime_status=AnimeStatus(value=0, title='вышел', alias='released', class_name=''), year=2025, description='Прошло три месяца с тех пор, как Иори Китахара...', type=AnimeType(name='Сериал', value=1, shortname='ТВ', alias='tv'), poster=Poster(fullsize='//imgproxy.yani.tv/posters/full/1636889109.jpg', big='//imgproxy.yani.tv/posters/big/1636889109.webp', small='//imgproxy.yani.tv/posters/small/1636889109.webp', medium='//imgproxy.yani.tv/posters/medium/1636889109.webp', huge='//imgproxy.yani.tv/posters/huge/1636889109.avif', mega='//imgproxy.yani.tv/posters/mega/1636889109.avif'), genres=[Genre(title='Сэйнэн', url='/catalog/category/sejnen', id=10, alias='sejnen'), Genre(title='Комедия', url='/catalog/category/komediya', id=16, alias='komediya'), Genre(title='Повседневность', url='/catalog/category/povsednevnost', id=86, alias='povsednevnost')], rating=Rating(average=9.11067012668934, counters=6551, kp_rating=8.1, anidub_rating=0, myanimelist_rating=8.49, worldart_rating=8, shikimori_rating=8.65315537979898), min_age=MinAge(value=3, title_long='PG-13 (от 13 лет)', title='PG-13'), views=4020934, season=3, remote_ids=RemoteIds(worldart_id=12245, shikimori_id=59986, anidub_id=0, anilibria_alias='', myanimelist_id=59986, kp_id=1112986, worldart_type='animation', sr_id=0), top=Top(category=9, global_rank=14), blocked_in=['IN'])
+        4. AnimeShort(title='Необъятный океан', anime_url='neob-yatnyj-okean', anime_id=2230, anime_status=AnimeStatus(value=0, title='вышел', alias='released', class_name=''), year=2018, description='Иори Китахара поступил в университет в...', type=AnimeType(name='Сериал', value=1, shortname='ТВ', alias='tv'), poster=Poster(fullsize='//imgproxy.yani.tv/posters/full/1636690961.jpg', big='//imgproxy.yani.tv/posters/big/1636690961.webp', small='//imgproxy.yani.tv/posters/small/1636690961.webp', medium='//imgproxy.yani.tv/posters/medium/1636690961.webp', huge='//imgproxy.yani.tv/posters/huge/1636690961.avif', mega='//imgproxy.yani.tv/posters/mega/1636690961.avif'), genres=[Genre(title='Сэйнэн', url='/catalog/category/sejnen', id=10, alias='sejnen'), Genre(title='Комедия', url='/catalog/category/komediya', id=16, alias='komediya'), Genre(title='Повседневность', url='/catalog/category/povsednevnost', id=86, alias='povsednevnost')], rating=Rating(average=9.0750723766597, counters=10017, kp_rating=8.1, anidub_rating=0, myanimelist_rating=8.45, worldart_rating=8.2, shikimori_rating=8.64681019493646), min_age=MinAge(value=3, title_long='PG-13 (от 13 лет)', title='PG-13'), views=2859363, season=3, remote_ids=RemoteIds(worldart_id=9590, shikimori_id=37105, anidub_id=0, anilibria_alias='grand-blue', myanimelist_id=37105, kp_id=1112986, worldart_type='animation', sr_id=545), top=Top(category=12, global_rank=18), blocked_in=['IN'])
+        5. AnimeShort(title='Необъятные небеса 2', anime_url='neobyatnye-nebesa-tv-2', anime_id=975, anime_status=AnimeStatus(value=0, title='вышел', alias='released', class_name=''), year=2013, description="Приключения пилотов IS'ов продолжаются! После...", type=AnimeType(name='Сериал', value=1, shortname='ТВ', alias='tv'), poster=Poster(fullsize='//imgproxy.yani.tv/posters/full/1636669144.jpg', big='//imgproxy.yani.tv/posters/big/1636669144.webp', small='//imgproxy.yani.tv/posters/small/1636669144.webp', medium='//imgproxy.yani.tv/posters/medium/1636669144.webp', huge='//imgproxy.yani.tv/posters/huge/1636669144.avif', mega='//imgproxy.yani.tv/posters/mega/1636669144.avif'), genres=[Genre(title='Сэйнэн', url='/catalog/category/sejnen', id=10, alias='sejnen'), Genre(title='Этти', url='/catalog/category/etti', id=11, alias='etti'), Genre(title='Комедия', url='/catalog/category/komediya', id=16, alias='komediya'), Genre(title='Меха', url='/catalog/category/meha', id=25, alias='meha'), Genre(title='Приключения', url='/catalog/category/priklyucheniya', id=32, alias='priklyucheniya'), Genre(title='Фантастика', url='/catalog/category/fantastika', id=37, alias='fantastika'), Genre(title='Экшен', url='/catalog/category/ekshen', id=63, alias='ekshen'), Genre(title='Гарем', url='/catalog/category/garem', id=77, alias='garem')], rating=Rating(average=6.95692883869661, counters=534, kp_rating=6.6, anidub_rating=0, myanimelist_rating=6.45, worldart_rating=6.6, shikimori_rating=6.85221367699023), min_age=MinAge(value=3, title_long='PG-13 (от 13 лет)', title='PG-13'), views=94235, season=4, remote_ids=RemoteIds(worldart_id=1445, shikimori_id=18247, anidub_id=0, anilibria_alias='is-infinite-stratos-neobyatnye-nebesa-tv-2', myanimelist_id=18247, kp_id=600880, worldart_type='animation', sr_id=0), top=Top(category=3975, global_rank=10076), blocked_in=['IN'])
+        6. AnimeShort(title='Необъятные небеса', anime_url='neobyatnye-nebesa', anime_id=973, anime_status=AnimeStatus(value=0, title='вышел', alias='released', class_name=''), year=2011, description='В недалёком будущем японские учёные разработали...', type=AnimeType(name='Сериал', value=1, shortname='ТВ', alias='tv'), poster=Poster(fullsize='//imgproxy.yani.tv/posters/full/1532687222.jpg', big='//imgproxy.yani.tv/posters/big/1532687222.webp', small='//imgproxy.yani.tv/posters/small/1532687222.webp', medium='//imgproxy.yani.tv/posters/medium/1532687222.webp', huge='//imgproxy.yani.tv/posters/huge/1532687222.avif', mega='//imgproxy.yani.tv/posters/mega/1532687222.avif'), genres=[Genre(title='Сэйнэн', url='/catalog/category/sejnen', id=10, alias='sejnen'), Genre(title='Этти', url='/catalog/category/etti', id=11, alias='etti'), Genre(title='Комедия', url='/catalog/category/komediya', id=16, alias='komediya'), Genre(title='Меха', url='/catalog/category/meha', id=25, alias='meha'), Genre(title='Силовые костюмы', url='/catalog/category/silovye-kostyumy', id=28, alias='silovye-kostyumy'), Genre(title='Приключения', url='/catalog/category/priklyucheniya', id=32, alias='priklyucheniya'), Genre(title='Фантастика', url='/catalog/category/fantastika', id=37, alias='fantastika'), Genre(title='Экшен', url='/catalog/category/ekshen', id=63, alias='ekshen'), Genre(title='Гарем', url='/catalog/category/garem', id=77, alias='garem'), Genre(title='Школьная жизнь', url='/catalog/category/shkola', id=95, alias='shkola'), Genre(title='Гендерная интрига', url='/catalog/category/trap', id=102, alias='trap')], rating=Rating(average=6.98179749650059, counters=879, kp_rating=6.6, anidub_rating=0, myanimelist_rating=6.6, worldart_rating=7.5, shikimori_rating=6.87979009030998), min_age=MinAge(value=5, title_long='R+ (есть сцены легкой эротики)', title='R+'), views=279877, season=1, remote_ids=RemoteIds(worldart_id=1899, shikimori_id=9041, anidub_id=0, anilibria_alias='is-infinite-stratos-neobyatnye-nebesa', myanimelist_id=9041, kp_id=600880, worldart_type='animation', sr_id=0), top=Top(category=4047, global_rank=10203), blocked_in=['IN'])
+    """
+
+    print("\n" + "-" * 50 + "\n")
+
     anime = get_anime_by_url(
         "https://site.yummyani.me/catalog/item/doktor-stoun-nauchnoe-buduschee-chast-2"
     )
