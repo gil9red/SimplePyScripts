@@ -84,7 +84,7 @@ def parse(sleep: float | int = 1) -> list[Season]:
             ep_img_url: str = ep_el.select_one(".episode-image > img[src]")["src"]
 
             print(f"Loading episode: {ep_url}")
-            _, soup_ep = get_html(season_url)
+            _, soup_ep = get_html(ep_url)
             ep_description: str = "\n".join(
                 p.get_text(strip=True) for p in soup_ep.select(".wp-content > p")
             )
