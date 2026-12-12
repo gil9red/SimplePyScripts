@@ -29,7 +29,9 @@ def do_get(url: str, **kwargs) -> requests.Response:
     exc: Exception | None = None
     for _ in range(5):
         try:
-            return session.get(url, **kwargs)
+            rs: requests.Response = session.get(url, **kwargs)
+            rs.raise_for_status()
+            return rs
         except RequestException as e:  # NOTE: Были ошибки сети
             exc = e
 
@@ -116,8 +118,6 @@ def get_anime_by_url(url_or_name: str) -> Anime:
     url: str = URL_API_ANIME_FORMAT.format(name=name)
 
     rs = do_get(url)
-    rs.raise_for_status()
-
     return Anime.parse(rs.json())
 
 
