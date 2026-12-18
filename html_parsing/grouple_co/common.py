@@ -10,6 +10,7 @@ import re
 import time
 
 from dataclasses import dataclass, field
+from typing import Any
 from urllib.parse import urljoin, urlsplit
 
 import requests
@@ -51,9 +52,9 @@ ADDITIONAL_HOSTS: list[str] = [
 
 
 session = requests.Session()
-session.headers[
-    "User-Agent"
-] = "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:92.0) Gecko/20100101 Firefox/92.0"
+session.headers["User-Agent"] = (
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:92.0) Gecko/20100101 Firefox/92.0"
+)
 
 
 def get_url(uri: str) -> str:
@@ -75,7 +76,7 @@ def do_post(uri: str, **kwargs) -> requests.Response:
 
 
 def do_auth() -> requests.Response:
-    form_data = {
+    form_data: dict[str, str] = {
         "username": LOGIN,
         "password": PASSWORD,
         "remember_me": "true",
@@ -150,15 +151,15 @@ def load(uri: str, **kwargs) -> requests.Response:
 
 
 def parse_bookmark(el: Tag) -> Bookmark:
-    tags = []
+    tags: list[str] = []
     if el.sup:
         tags += [x.get_text(strip=True).lower() for x in el.sup.select("span[class]")]
 
         # Удаление сноски ("Выпуск завершен", "переведено" и т.п.), чтобы в title она не попала
         el.sup.decompose()
 
-    title = el.get_text(strip=True)
-    url = el["href"]
+    title: str = el.get_text(strip=True)
+    url: str = el["href"]
 
     return Bookmark(title=title, url=url, tags=tags)
 
@@ -166,22 +167,29 @@ def parse_bookmark(el: Tag) -> Bookmark:
 def get_bookmarks_by_status(status: Status) -> list[Bookmark]:
     rs = load("/private/bookmarks")
 
-    m = re.search(r"var SITES = (\[.+]);", rs.text)
-    if not m:
-        raise Exception('Не удалось найти "var SITES = "!')
+    patterns: list[str] = [
+        # App.setPageData('constants.SITES', [{"id":1,"title":...
+        r"""App\.setPageData\s*\(\s*['"]constants\.SITES['"]\s*,\s*(\[.+])\s*\)\s*;""",
+        # var SITES = [{"id":1,"title":...
+        r"""var\s+SITES\s*=\s*(\[.+]);""",
+    ]
+    raw_json: str | None = next(
+        (m.group(1) for p in patterns if (m := re.search(p, rs.text))),
+        None,
+    )
+    if not raw_json:
+        raise Exception('Не удалось найти "constants.SITES"!')
 
-    # Example: var SITES = [{"id":1,"title":"ReadManga","url":"https://readmanga.io"}, ...
-    sites_str = m.group(1)
-    sites = json.loads(sites_str)
-    site_id_by_url = {x["id"]: x["url"] for x in sites}
+    sites: list[dict[str, Any]] = json.loads(raw_json)
+    site_id_by_url: dict[int, str] = {x["id"]: x["url"] for x in sites}
 
     items: list[Bookmark] = []
 
-    limit = 50
-    offset = 0
+    limit: int = 50
+    offset: int = 0
 
     while True:
-        data = {
+        data: dict[str, Any] = {
             "bookmarkSort": "NAME",
             "query": "",
             "elementFilter": [],
@@ -189,24 +197,24 @@ def get_bookmarks_by_status(status: Status) -> list[Bookmark]:
             "limit": limit,
             "offset": offset,
         }
-        headers = {
+        headers: dict[str, Any] = {
             "Authorization": f'Bearer {session.cookies["gwt"]}',
             "Referer": rs.url,
         }
         rs = do_post("/api/bookmark/list", json=data, headers=headers)
 
-        result = rs.json()
+        result: dict[str, Any] = rs.json()
         for item in result["list"]:
-            title = item["element"]["name"]
+            title: str = item["element"]["name"]
 
-            site_id = item["element"]["elementId"]["siteId"]
-            element_url = item["element"]["elementUrl"]
-            url = site_id_by_url[site_id] + element_url
+            site_id: int = item["element"]["elementId"]["siteId"]
+            element_url: str = item["element"]["elementUrl"]
+            url = urljoin(site_id_by_url[site_id], element_url)
 
             # Example:
             #   tags_str = " <span class='mangaSingle'>Сборник</span><span class='mangaEmpty'>Online</span>"
             #   tags = ['Сборник', 'Online']
-            tags_str = item["element"]["tagsString"]
+            tags_str: str = item["element"]["tagsString"]
             tags = [
                 el.get_text(strip=True).lower()
                 for el in BeautifulSoup(tags_str, "html.parser").select("span")
