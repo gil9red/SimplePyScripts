@@ -244,13 +244,17 @@ def parse_book_v2(soup: BeautifulSoup) -> Ranobe:
         }
     ]
     """
-    row: tuple[str, str, str | None, dict] | bool
+    row: list[str | dict | None] | bool
     for row in data_children:
-        if not row:
+        if not row or not isinstance(row, list):
             continue
 
         item = row[3]
-        assert isinstance(item, dict), f"data/children[]/item[3] is not dict: {item!r}"
+        assert isinstance(item, dict), (
+            f"data/children[]/item[3] is not dict: {item!r}\n"
+            f"Row: {row!r}\n"
+            f"Data: {data_children!r}"
+        )
 
         aria_label: str | None = item.get("aria-label")
         if aria_label:
@@ -371,9 +375,12 @@ def get_ranobe_info(url: str) -> Ranobe:
     soup = BeautifulSoup(rs.content, "html.parser")
 
     try:
-        return parse_book_v2(soup)
-    except AttributeError:
-        return parse_book_v1(soup)
+        try:
+            return parse_book_v2(soup)
+        except AttributeError:
+            return parse_book_v1(soup)
+    except Exception as e:
+        raise Exception(f"Error '{e!s}' in {url!r}")
 
 
 if __name__ == "__main__":
