@@ -12,7 +12,7 @@ from typing import Any
 
 from bs4 import BeautifulSoup, Tag
 
-from common import session, get_text
+from common import do_get, get_text
 
 
 def parse_characters(text: str) -> tuple[str, int]:
@@ -112,11 +112,16 @@ def parse_book_v2(soup: BeautifulSoup) -> Ranobe:
 
     year_href: str = year_tag["href"]
 
-    m = re.search(r"/year/(\d+)", year_href)
-    if not m:
-        raise ValueError(f"Year not found in {year_href!r}")
-    year_str: str = m.group(1)
-    release_year: int = int(year_str)
+    # NOTE: Может быть и "Год не указан" - /year/unknown
+    release_year: int
+    if "unknown" in year_href:
+        release_year = -1
+    else:
+        m = re.search(r"/year/(\d+)", year_href)
+        if not m:
+            raise ValueError(f"Year not found in {year_href!r}")
+        year_str: str = m.group(1)
+        release_year = int(year_str)
 
     country: str = get_text(soup.select_one(".book-kicker-country[href*=country]"))
     status: str = get_text(soup.select_one(".book-kicker-status[href*=status]"))
@@ -369,9 +374,7 @@ def parse_book_v2(soup: BeautifulSoup) -> Ranobe:
 def get_ranobe_info(url: str) -> Ranobe:
     print(f"Load url: {url}")
 
-    rs = session.get(url)
-    rs.raise_for_status()
-
+    rs = do_get(url)
     soup = BeautifulSoup(rs.content, "html.parser")
 
     try:
@@ -380,7 +383,7 @@ def get_ranobe_info(url: str) -> Ranobe:
         except AttributeError:
             return parse_book_v1(soup)
     except Exception as e:
-        raise Exception(f"Error '{e!s}' in {url!r}")
+        raise Exception(f"Error '{e!s}' in {rs.url!r}\nHTML:\n{soup}")
 
 
 if __name__ == "__main__":

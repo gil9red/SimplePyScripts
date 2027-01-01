@@ -26,8 +26,8 @@ for bookmark in get_bookmarks(USER_ID):
 for i, (country, number) in enumerate(Counter(items).most_common(), 1):
     print(f'{i}. {country}: {number}')
 """
-1. Япония: 21
-2. Корея: 8
-3. Китай: 4
+1. Япония: 24
+2. Корея: 11
+3. Китай: 5
 4. США: 1
 """

@@ -6,16 +6,14 @@ __author__ = "ipetrash"
 
 import re
 from bs4 import BeautifulSoup
-from common import session
+from common import do_get
 
 
 def get_notes(url: str) -> list[str]:
-    rs = session.get(url)
-    rs.raise_for_status()
+    rs = do_get(url)
+    soup = BeautifulSoup(rs.content, "html.parser")
 
     items = []
-
-    soup = BeautifulSoup(rs.content, "html.parser")
 
     # NOTE: Example
     # <ol class="references">
@@ -26,9 +24,7 @@ def get_notes(url: str) -> list[str]:
     for li_el in soup.find_all("li", id=re.compile(".*note.*")):
         if li_el.a:
             li_el.a.decompose()
-        items.append(
-            li_el.get_text(strip=True)
-        )
+        items.append(li_el.get_text(strip=True))
 
     return items
 
