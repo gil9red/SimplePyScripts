@@ -99,20 +99,21 @@ def get_bookmarks(user_id: int) -> list[Bookmark]:
 if __name__ == "__main__":
     user_id = 19803
     bookmarks = get_bookmarks(user_id)
+    max_width: int = len(str(len(bookmarks)))  # 70 -> 2
     print(f"Bookmarks ({len(bookmarks)}):")
     for i, bookmark in enumerate(bookmarks, 1):
-        print(f"    {i}. {bookmark}")
-    """ 
+        print(f"    {i:{max_width}}. {bookmark}")
+    """
     Bookmarks (70):
-        1. Bookmark(title='Да будет благословен этот прекрасный мир! Йоримичи', url='https://ranobehub.org/ranobe/979-konosuba-detour', status='Запланировано')
-        2. Bookmark(title='Пространственная ферма в ином мире', url='https://ranobehub.org/ranobe/420-bringing-the-farm-to-live-in-another-world', status='Запланировано')
-        3. Bookmark(title='Это настоящий охотник? (Новелла)', url='https://ranobehub.org/ranobe/1907-is-this-hunter-for-real', status='Запланировано')
-        4. Bookmark(title='Это точно герой?', url='https://ranobehub.org/ranobe/1576-is-this-hero-for-real', status='Запланировано')
-        5. Bookmark(title='Владея Ничем', url='https://ranobehub.org/ranobe/419-possessing-nothing', status='Прочитано')
-        6. Bookmark(title='Выживание в игре за Варвара', url='https://ranobehub.org/ranobe/1297-surviving-the-game-as-a-barbarian', status='Запланировано')
-        7. Bookmark(title='Реинкарнация безработного: История о приключениях в другом мире (W)', url='https://ranobehub.org/ranobe/168-reincarnation-of-the-unemployed', status='Прочитано')
-        8. Bookmark(title='Суперзвезды будущего', url='https://ranobehub.org/ranobe/265-superstars-of-tomorrow', status='Прочитано')
-        9. Bookmark(title='О моём перерождении в слизь', url='https://ranobehub.org/ranobe/47-regarding-reincarnated-to-slime', status='Прочитано')
+         1. Bookmark(title='Да будет благословен этот прекрасный мир! Йоримичи', url='https://ranobehub.org/ranobe/979-konosuba-detour', status='Запланировано')
+         2. Bookmark(title='Пространственная ферма в ином мире', url='https://ranobehub.org/ranobe/420-bringing-the-farm-to-live-in-another-world', status='Запланировано')
+         3. Bookmark(title='Это настоящий охотник? (Новелла)', url='https://ranobehub.org/ranobe/1907-is-this-hunter-for-real', status='Запланировано')
+         4. Bookmark(title='Это точно герой?', url='https://ranobehub.org/ranobe/1576-is-this-hero-for-real', status='Запланировано')
+         5. Bookmark(title='Владея Ничем', url='https://ranobehub.org/ranobe/419-possessing-nothing', status='Прочитано')
+         6. Bookmark(title='Выживание в игре за Варвара', url='https://ranobehub.org/ranobe/1297-surviving-the-game-as-a-barbarian', status='Запланировано')
+         7. Bookmark(title='Реинкарнация безработного: История о приключениях в другом мире (W)', url='https://ranobehub.org/ranobe/168-reincarnation-of-the-unemployed', status='Прочитано')
+         8. Bookmark(title='Суперзвезды будущего', url='https://ranobehub.org/ranobe/265-superstars-of-tomorrow', status='Прочитано')
+         9. Bookmark(title='О моём перерождении в слизь', url='https://ranobehub.org/ranobe/47-regarding-reincarnated-to-slime', status='Прочитано')
         10. Bookmark(title='Герой, с ухмылкой идущий по тропе мести', url='https://ranobehub.org/ranobe/777-the-hero-is-walking-the-second-time-on-the-path-of-veng', status='Запланировано')
         11. Bookmark(title='Главный герой Скрывает свою Силу', url='https://ranobehub.org/ranobe/277-main-character-hides-his-strength', status='Запланировано')
         12. Bookmark(title='Все любят большие с...сундуки!', url='https://ranobehub.org/ranobe/793-everybody-loves-large-chests', status='Запланировано')
